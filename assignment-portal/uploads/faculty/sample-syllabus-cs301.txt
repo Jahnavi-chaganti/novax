@@ -1,0 +1,10 @@
+CS-301: Network Security & Web Systems
+Instructor: Dr. Priya Nair (faculty@college.edu)
+
+Week 1: Authentication, Session Security & Trusted Devices
+Week 2: Role-Based Access Control (RBAC)
+Week 3: Secure File Upload Handling & Input Validation
+
+Submission Guidelines:
+- Upload PDF, DOCX, TXT, CSV, images, or ZIP files (max 10 MB).
+- Submit strictly before the assignment deadline.

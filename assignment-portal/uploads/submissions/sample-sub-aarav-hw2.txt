@@ -1,0 +1,2 @@
+Password Hashing Summary by Aarav Sharma:
+bcrypt adds a salt and configurable work factor to resist brute-force guessing.

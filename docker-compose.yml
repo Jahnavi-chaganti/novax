@@ -1,0 +1,62 @@
+# =============================================================================
+# AegisAccess IDS/IPS — Docker Compose Stack
+# Starts PostgreSQL 16 + Next.js App (optional Suricata profile included)
+# =============================================================================
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: aegis-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: aegis_dev_password
+      POSTGRES_DB: aegis_ids
+    ports:
+      - "5432:5432"
+    volumes:
+      - aegis_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegis -d aegis_ids"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aegis-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_PROVIDER: postgresql
+      DATABASE_URL: "postgresql://aegis:aegis_dev_password@postgres:5432/aegis_ids?schema=public"
+      SESSION_SECRET: "${SESSION_SECRET:-change-this-64-char-secret-before-production}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      NETWORK_IDS_MODE: "${NETWORK_IDS_MODE:-SIMULATION}"
+      SURICATA_EVE_LOG_PATH: "/var/log/suricata/eve.json"
+      NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:-http://localhost:3000}"
+    ports:
+      - "3000:3000"
+    volumes:
+      - suricata_logs:/var/log/suricata:ro
+
+  # Optional network-level IDS sidecar (enable with: docker compose --profile ids up -d)
+  suricata:
+    image: jasonish/suricata:latest
+    container_name: aegis-suricata
+    profiles: ["ids"]
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+      - SYS_NICE
+    volumes:
+      - suricata_logs:/var/log/suricata
+    command: ["-i", "eth0", "-l", "/var/log/suricata"]
+
+volumes:
+  aegis_pgdata:
+  suricata_logs:

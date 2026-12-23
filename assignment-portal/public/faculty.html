@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faculty Portal — Campus Assignment System</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>Faculty Portal</h2>
+        <span>Admin Management</span>
+      </div>
+      <button class="nav-btn active" data-tab="overview">Overview</button>
+      <button class="nav-btn" data-tab="students">Manage Students</button>
+      <button class="nav-btn" data-tab="assignments">Assignments</button>
+      <button class="nav-btn" data-tab="documents">Shared Documents</button>
+      <button class="nav-btn" data-tab="submissions">Submissions &amp; Grading</button>
+      <button class="nav-btn" data-tab="alerts">
+        Security Alerts
+        <span class="nav-count hidden" id="alert-badge">0</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="user-name">Loading...</div>
+        <div class="sidebar-meta" id="user-email"></div>
+        <button class="btn btn-outline btn-sm" style="width:100%;" id="logout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="faculty-error-box" class="banner banner-error hidden"></div>
+
+      <!-- OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="page-header">
+          <div>
+            <h1>Faculty Dashboard</h1>
+            <p>Manage classes, assignments, documents, student grades, and student security alerts.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="go-alerts-btn">View Security Alerts</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">Total Students</div><div class="value" id="stat-students">0</div></div>
+          <div class="kpi"><div class="label">Assignments</div><div class="value" id="stat-assignments">0</div></div>
+          <div class="kpi"><div class="label">Submissions</div><div class="value" id="stat-submissions">0</div></div>
+          <div class="kpi"><div class="label">Pending Grading</div><div class="value" id="stat-pending-grade">0</div></div>
+          <div class="kpi"><div class="label">Documents</div><div class="value" id="stat-docs">0</div></div>
+          <div class="kpi"><div class="label">Open Student Alerts</div><div class="value" id="stat-alerts" style="color:var(--danger);">0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent Submissions</div>
+          <div id="overview-submissions" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section class="tab-panel" id="tab-students">
+        <div class="page-header">
+          <div>
+            <h1>Manage Students</h1>
+            <p>Add, edit, or remove student accounts and organize them by class.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Add New Student</div>
+            <div id="stu-form-err" class="banner banner-error hidden"></div>
+            <form id="add-student-form">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="stu-name" required placeholder="e.g. Riya Verma" />
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="stu-email" required placeholder="riya@college.edu" />
+              </div>
+              <div class="form-group">
+                <label>Roll Number</label>
+                <input type="text" id="stu-roll" placeholder="CS2026-004" />
+              </div>
+              <div class="form-group">
+                <label>Class</label>
+                <input type="text" id="stu-class" required value="CS-301" />
+              </div>
+              <div class="form-group">
+                <label>Initial Password (min 8 chars)</label>
+                <input type="password" id="stu-password" required minlength="8" placeholder="Welcome@123" />
+              </div>
+              <button type="submit" class="btn btn-primary">Add Student</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Registered Students</div>
+            <div class="table-wrap" id="students-table"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSIGNMENTS -->
+      <section class="tab-panel" id="tab-assignments">
+        <div class="page-header">
+          <div>
+            <h1>Create &amp; Manage Assignments</h1>
+            <p>Assign work to one student, several selected students, or an entire class.</p>
+          </div>
+        </div>
+        <div class="grid-2 mb-16">
+          <div class="card">
+            <div class="card-title">New Assignment</div>
+            <div id="asn-form-err" class="banner banner-error hidden"></div>
+            <form id="create-assignment-form">
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="asn-title" required placeholder="Lab 2: Access Control Audit" />
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea id="asn-desc" rows="3" required placeholder="Instructions for students..."></textarea>
+              </div>
+              <div class="form-group">
+                <label>Due Date &amp; Time</label>
+                <input type="datetime-local" id="asn-due" required />
+              </div>
+              <div class="form-group">
+                <label>Assign To</label>
+                <select id="asn-scope">
+                  <option value="class">Whole Class</option>
+                  <option value="multiple">Several Selected Students</option>
+                  <option value="single">One Student</option>
+                </select>
+              </div>
+              <div class="form-group" id="scope-class-wrap">
+                <label>Target Class</label>
+                <select id="asn-class"></select>
+              </div>
+              <div class="form-group hidden" id="scope-single-wrap">
+                <label>Select Student</label>
+                <select id="asn-single-student"></select>
+              </div>
+              <div class="form-group hidden" id="scope-multi-wrap">
+                <label>Select Students</label>
+                <div class="checkbox-list" id="asn-multi-students"></div>
+              </div>
+              <div class="form-group">
+                <label>Attach Files (optional — max 5 files, 10 MB each; PDF, DOCX, TXT, PPTX, CSV, Images, ZIP, PY/C/Java)</label>
+                <input type="file" id="asn-files" multiple />
+              </div>
+              <button type="submit" class="btn btn-primary">Create &amp; Notify Students</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Published Assignments</div>
+            <div id="assignments-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section class="tab-panel" id="tab-documents">
+        <div class="page-header">
+          <div>
+            <h1>Shared Documents</h1>
+            <p>Upload notes, syllabi, or reference material for your classes.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Upload Document</div>
+            <div id="doc-form-err" class="banner banner-error hidden"></div>
+            <form id="upload-doc-form">
+              <div class="form-group">
+                <label>Document Title</label>
+                <input type="text" id="doc-title" required placeholder="Lecture 3 Slides" />
+              </div>
+              <div class="form-group">
+                <label>Share With Class (blank = all students)</label>
+                <input type="text" id="doc-class" placeholder="CS-301 (optional)" />
+              </div>
+              <div class="form-group">
+                <label>File (PDF, DOCX, TXT, PPTX, CSV, Images, ZIP, PY/C/Java — max 10 MB)</label>
+                <input type="file" id="doc-file" required />
+              </div>
+              <button type="submit" class="btn btn-primary">Upload Document</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-title">Uploaded Documents</div>
+            <div class="table-wrap" id="documents-table"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUBMISSIONS & GRADING -->
+      <section class="tab-panel" id="tab-submissions">
+        <div class="page-header">
+          <div>
+            <h1>Submissions &amp; Grading</h1>
+            <p>Download student submissions and post marks and feedback.</p>
+          </div>
+        </div>
+        <div id="grade-err" class="banner banner-error hidden"></div>
+        <div class="card">
+          <div id="submissions-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- SECURITY ALERTS (FACULTY ONLY) -->
+      <section class="tab-panel" id="tab-alerts">
+        <div class="page-header">
+          <div>
+            <h1>Student Security Alerts</h1>
+            <p>Real-time alerts when student accounts are accessed or probed from a new IP. Updates automatically without refreshing.</p>
+          </div>
+          <div class="flex-gap">
+            <span class="badge badge-green" id="live-status">Live Updates Active</span>
+            <button type="button" class="btn btn-outline btn-sm" id="refresh-alerts">Refresh</button>
+          </div>
+        </div>
+        <div class="grid-2 mb-16">
+          <div class="card">
+            <div class="card-title">Student Trusted IPs</div>
+            <div id="trusted-ips-box"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Blocked IPs &amp; Active Student Sessions</div>
+            <div id="blocked-sessions-box"></div>
+          </div>
+        </div>
+        <div id="alerts-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/faculty.js"></script>
+</body>
+</html>

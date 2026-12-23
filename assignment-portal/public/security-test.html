@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security Test Page (Demo / Test Mode Only)</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="hub-wrap" style="max-width:960px;">
+    <div class="banner banner-warning" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+      <div>
+        <strong>DEMO / TEST PAGE ONLY:</strong> This simulated intruder tool targets
+        <strong>student test accounts only</strong> and requires <span class="mono">TEST_MODE=true</span>.
+      </div>
+      <span class="badge badge-red" id="mode-badge">Checking Mode...</span>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h1>Student Security Test Page</h1>
+        <p>Run safe simulated attacks against student test accounts. Alerts go directly to the Faculty Portal (never the Student Portal).</p>
+      </div>
+      <div class="flex-gap">
+        <a href="/login-faculty.html" class="btn btn-outline btn-sm">Open Faculty Portal to View Alerts</a>
+        <a href="/" class="btn btn-outline btn-sm">Home</a>
+      </div>
+    </div>
+
+    <div id="test-error-box" class="banner banner-error hidden"></div>
+
+    <div class="card mb-16">
+      <div class="card-title">1. Select Student Test Account &amp; Simulated IP Address</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="test-account">Student Test Account (student accounts only)</label>
+          <select id="test-account"></select>
+        </div>
+        <div class="form-group">
+          <label for="sim-ip">Simulated IP Address (accepted only in TEST_MODE)</label>
+          <input type="text" id="sim-ip" value="203.0.113.45" placeholder="e.g. 203.0.113.45" />
+        </div>
+      </div>
+      <div class="flex-gap">
+        <span class="muted">Quick IP Presets:</span>
+        <button type="button" class="btn btn-outline btn-sm" data-ip="203.0.113.45">203.0.113.45</button>
+        <button type="button" class="btn btn-outline btn-sm" data-ip="198.51.100.77">198.51.100.77</button>
+        <button type="button" class="btn btn-outline btn-sm" data-ip="185.220.101.9">185.220.101.9</button>
+      </div>
+    </div>
+
+    <div class="card mb-16">
+      <div class="card-title">2. Run a Student Security Test</div>
+      <div class="flex-gap">
+        <button type="button" class="btn btn-warning" id="btn-wrong-pw">
+          Try Wrong Password
+        </button>
+        <button type="button" class="btn btn-danger" id="btn-correct-new-ip">
+          Correct Password from New IP
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-protected-page">
+          Open Student Page Without Login
+        </button>
+      </div>
+      <p class="muted mt-12">
+        Tip: Log in normally as <span class="mono">aarav@college.edu</span> first so their normal IP is trusted.
+        Then click <strong>Correct Password from New IP</strong> here and watch the live alert appear immediately in the <strong>Faculty Portal &rarr; Security Alerts</strong> tab without refreshing!
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. Attempt Results Log</span>
+        <button type="button" class="btn btn-outline btn-sm" id="clear-log">Clear Log</button>
+      </div>
+      <div id="results-log" class="table-wrap">
+        <p class="muted">Click one of the test buttons above to see the backend result here.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/test-portal.js"></script>
+</body>
+</html>

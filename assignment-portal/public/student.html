@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal — Campus Assignment System</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>Student Portal</h2>
+        <span id="student-class">Campus Learning</span>
+      </div>
+      <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+      <button class="nav-btn" data-tab="assignments">My Assignments</button>
+      <button class="nav-btn" data-tab="documents">Faculty Documents</button>
+      <button class="nav-btn" data-tab="notifications">
+        Notifications
+        <span class="nav-count hidden" id="notif-badge">0</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="user-name">Loading...</div>
+        <div class="sidebar-meta" id="user-email"></div>
+        <button class="btn btn-outline btn-sm" style="width:100%;" id="logout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="student-error-box" class="banner banner-error hidden"></div>
+
+      <!-- DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 id="welcome-heading">Student Dashboard</h1>
+            <p>View your pending, submitted, and overdue assignments at a glance.</p>
+          </div>
+          <a href="/change-password.html" class="btn btn-outline btn-sm">Change Password</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">Pending</div><div class="value" id="kpi-pending" style="color:var(--warning);">0</div></div>
+          <div class="kpi"><div class="label">Submitted</div><div class="value" id="kpi-submitted" style="color:var(--success);">0</div></div>
+          <div class="kpi"><div class="label">Overdue</div><div class="value" id="kpi-overdue" style="color:var(--danger);">0</div></div>
+          <div class="kpi"><div class="label">Unread Notifications</div><div class="value" id="kpi-notifs">0</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Pending Assignments</div>
+            <div id="dash-pending"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Overdue &amp; Recently Submitted</div>
+            <div id="dash-other"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ASSIGNMENTS -->
+      <section class="tab-panel" id="tab-assignments">
+        <div class="page-header">
+          <div>
+            <h1>My Assignments</h1>
+            <p>Download attached handouts, upload your work before the deadline, and view marks &amp; feedback.</p>
+          </div>
+        </div>
+        <div id="assignments-container"></div>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section class="tab-panel" id="tab-documents">
+        <div class="page-header">
+          <div>
+            <h1>Documents Shared by Faculty</h1>
+            <p>View and download handouts, syllabi, and reference files for your class.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap" id="documents-table"></div>
+        </div>
+      </section>
+
+      <!-- NOTIFICATIONS -->
+      <section class="tab-panel" id="tab-notifications">
+        <div class="page-header">
+          <div>
+            <h1>Notifications</h1>
+            <p>Updates for new assignments, shared documents, and posted marks.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="mark-all-read">Mark All Read</button>
+        </div>
+        <div id="notifications-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/student.js"></script>
+</body>
+</html>

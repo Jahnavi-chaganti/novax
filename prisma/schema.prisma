@@ -1,0 +1,345 @@
+// =============================================================================
+// Active Prisma Schema — Local Zero-Dependency Fallback (SQLite)
+// For production PostgreSQL, run: npm run db:use:postgres
+// Both schemas define the exact same 13 relational tables, indexes, and FKs.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Users
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String
+  role                String    @default("STUDENT") // STUDENT | ADMIN
+  status              String    @default("ACTIVE")  // ACTIVE | SUSPENDED | LOCKED
+  isSyntheticTest     Boolean   @default(false)
+  failedLoginCount    Int       @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  lastLoginIp         String?
+  knownIpsJson        String    @default("[]")
+  mfaRequired         Boolean   @default(false)
+  recoveryCodeHash    String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  studentProfile      StudentProfile?
+  adminProfile        AdminProfile?
+  sessions            Session[]
+  loginAttempts       LoginAttempt[]
+  securityEvents      SecurityEvent[]
+  securityAlerts      SecurityAlert[]      @relation("AlertTargetUser")
+  acknowledgedAlerts  SecurityAlert[]      @relation("AlertAcknowledgedBy")
+  remoteAccessReqs    RemoteAccessRequest[] @relation("RequestStudent")
+  reviewedAccessReqs  RemoteAccessRequest[] @relation("RequestReviewer")
+  attackSimulations   AttackSimulation[]   @relation("SimTargetUser")
+  assignedIncidents   IncidentReport[]     @relation("IncidentAssignee")
+  auditLogs           AuditLog[]
+
+  @@index([role, status])
+  @@index([isSyntheticTest])
+  @@map("users")
+}
+
+// 2. StudentProfiles
+model StudentProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  studentId           String   @unique
+  fullName            String
+  department          String
+  academicYear        String
+  phone               String?
+  remoteAccessEnabled Boolean  @default(false)
+  allowedLabIdsJson   String   @default("[]")
+  securityScore       Int      @default(100)
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([department])
+  @@map("student_profiles")
+}
+
+// 3. AdminProfiles
+model AdminProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  employeeId  String   @unique
+  fullName    String
+  title       String   @default("SOC Security Analyst")
+  department  String   @default("Information Security")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_profiles")
+}
+
+// 4. Sessions
+model Session {
+  id              String    @id @default(cuid())
+  userId          String
+  tokenHash       String    @unique
+  ipAddress       String
+  userAgent       String?
+  deviceLabel     String?
+  tlsVersion      String?   @default("TLS 1.3")
+  riskScore       Int       @default(0)
+  isRevoked       Boolean   @default(false)
+  revokedReason   String?
+  revokedAt       DateTime?
+  lastActivityAt  DateTime  @default(now())
+  expiresAt       DateTime
+  createdAt       DateTime  @default(now())
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRevoked])
+  @@index([expiresAt])
+  @@index([ipAddress])
+  @@map("sessions")
+}
+
+// 5. LoginAttempts
+model LoginAttempt {
+  id               String   @id @default(cuid())
+  userId           String?
+  email            String
+  ipAddress        String
+  userAgent        String?
+  success          Boolean
+  failureReason    String?
+  source           String   @default("PORTAL") // PORTAL | SIMULATOR | API
+  isSuspicious     Boolean  @default(false)
+  riskScore        Int      @default(0)
+  tlsMetadataJson  String?
+  createdAt        DateTime @default(now())
+
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([email, createdAt])
+  @@index([ipAddress, createdAt])
+  @@index([success, createdAt])
+  @@index([userId, createdAt])
+  @@map("login_attempts")
+}
+
+// 6. SecurityEvents
+model SecurityEvent {
+  id                  String   @id @default(cuid())
+  userId              String?
+  targetEmail         String?
+  eventType           String   // LOGIN_SUCCESS, LOGIN_FAILURE, BRUTE_FORCE, CREDENTIAL_MISUSE, SQLI_PATTERN, UNAUTHORIZED_ACCESS, SESSION_ANOMALY, RATE_LIMITED, IP_BLOCKED, SUSPICIOUS_IP, NETWORK_IDS
+  sourceIp            String
+  userAgent           String?
+  endpoint            String?
+  httpMethod          String?
+  riskScore           Int      @default(0)
+  severity            String   @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  triggeredRulesJson  String   @default("[]")
+  detectionReason     String
+  automatedAction     String   @default("LOGGED")
+  status              String   @default("DETECTED") // ALLOWED | DETECTED | MITIGATED | BLOCKED | REJECTED
+  isSimulated         Boolean  @default(false)
+  telemetrySource     String   @default("APPLICATION_IDS") // APPLICATION_IDS | SIMULATION_ADAPTER | SURICATA | ZEEK
+  metadataJson        String?
+  createdAt           DateTime @default(now())
+
+  user                User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  alert               SecurityAlert?
+
+  @@index([severity, createdAt])
+  @@index([eventType, createdAt])
+  @@index([sourceIp, createdAt])
+  @@index([isSimulated, createdAt])
+  @@map("security_events")
+}
+
+// 7. SecurityAlerts
+model SecurityAlert {
+  id                String    @id @default(cuid())
+  eventId           String?   @unique
+  alertCode         String    @unique
+  title             String
+  description       String
+  severity          String    // LOW | MEDIUM | HIGH | CRITICAL
+  riskScore         Int
+  sourceIp          String
+  targetUserId      String?
+  targetAccount     String?
+  recommendedAction String
+  status            String    @default("OPEN") // OPEN | ACKNOWLEDGED | RESOLVED | DISMISSED
+  isRead            Boolean   @default(false)
+  isSimulated       Boolean   @default(false)
+  acknowledgedById  String?
+  acknowledgedAt    DateTime?
+  resolvedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  event             SecurityEvent?  @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  targetUser        User?           @relation("AlertTargetUser", fields: [targetUserId], references: [id], onDelete: SetNull)
+  acknowledgedBy    User?           @relation("AlertAcknowledgedBy", fields: [acknowledgedById], references: [id], onDelete: SetNull)
+  incident          IncidentReport?
+
+  @@index([status, severity])
+  @@index([isRead, createdAt])
+  @@index([sourceIp])
+  @@map("security_alerts")
+}
+
+// 8. BlockedIPs
+model BlockedIP {
+  id             String    @id @default(cuid())
+  ipAddress      String    @unique
+  reason         String
+  severity       String    @default("HIGH")
+  reputation     String    @default("MALICIOUS") // CLEAN | SUSPICIOUS | MALICIOUS | TOR_EXIT | INTERNAL_TEST
+  country        String?   @default("Simulated / Local")
+  city           String?
+  isp            String?
+  failedAttempts Int       @default(0)
+  isActive       Boolean   @default(true)
+  isSimulated    Boolean   @default(false)
+  blockedBy      String    @default("IPS_AUTO")
+  blockedAt      DateTime  @default(now())
+  expiresAt      DateTime?
+  unblockedAt    DateTime?
+  updatedAt      DateTime  @updatedAt
+
+  @@index([isActive, expiresAt])
+  @@map("blocked_ips")
+}
+
+// 9. LabResources
+model LabResource {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  name           String
+  category       String   // Cybersecurity Lab, AI/ML GPU Lab, Networking Lab, Systems Lab
+  description    String
+  hostname       String
+  protocol       String   @default("HTTPS/SSH-Tunnel")
+  port           Int      @default(443)
+  accessLevel    String   @default("STUDENT") // STUDENT | RESTRICTED | ADMIN
+  status         String   @default("ONLINE")  // ONLINE | MAINTENANCE | RESTRICTED
+  maxSessions    Int      @default(30)
+  activeSessions Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  accessRequests RemoteAccessRequest[]
+
+  @@index([accessLevel, status])
+  @@map("lab_resources")
+}
+
+// 10. RemoteAccessRequests
+model RemoteAccessRequest {
+  id            String    @id @default(cuid())
+  studentId     String
+  labResourceId String
+  purpose       String
+  requestedIp   String?
+  durationHours Int       @default(2)
+  status        String    @default("PENDING") // PENDING | APPROVED | DENIED | REVOKED
+  reviewedById  String?
+  reviewNote    String?
+  reviewedAt    DateTime?
+  expiresAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  student       User        @relation("RequestStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  labResource   LabResource @relation(fields: [labResourceId], references: [id], onDelete: Cascade)
+  reviewedBy    User?       @relation("RequestReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([studentId, labResourceId])
+  @@map("remote_access_requests")
+}
+
+// 11. AttackSimulations
+model AttackSimulation {
+  id                String   @id @default(cuid())
+  simulationType    String   // CREDENTIAL_MISUSE | BRUTE_FORCE | MULTI_FAILED_LOGIN | SUSPICIOUS_IP | UNAUTHORIZED_ACCESS | SQL_INJECTION | SESSION_SECURITY
+  name              String
+  targetUserId      String?
+  targetAccount     String
+  simulatedIp       String
+  attemptCount      Int      @default(1)
+  requestResult     String
+  detectionStatus   String   // DETECTED | BLOCKED | MITIGATED | LOGGED
+  riskScore         Int
+  severity          String
+  triggeredRulesJson String  @default("[]")
+  adminNotified     Boolean  @default(true)
+  preventionAction  String
+  payloadPreview    String?
+  detailsJson       String?
+  createdAt         DateTime @default(now())
+
+  targetUser        User?    @relation("SimTargetUser", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([simulationType, createdAt])
+  @@map("attack_simulations")
+}
+
+// 12. IncidentReports
+model IncidentReport {
+  id                  String    @id @default(cuid())
+  incidentCode        String    @unique
+  alertId             String?   @unique
+  title               String
+  summary             String
+  severity            String    // LOW | MEDIUM | HIGH | CRITICAL
+  status              String    @default("OPEN") // OPEN | INVESTIGATING | ACKNOWLEDGED | RESOLVED
+  sourceIp            String
+  targetAccount       String?
+  riskScore           Int       @default(0)
+  assignedToId        String?
+  investigationNotes  String    @default("[]") // JSON array of { author, note, timestamp }
+  resolutionSummary   String?
+  isSimulated         Boolean   @default(false)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  resolvedAt          DateTime?
+
+  alert               SecurityAlert? @relation(fields: [alertId], references: [id], onDelete: SetNull)
+  assignedTo          User?          @relation("IncidentAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([status, severity])
+  @@index([createdAt])
+  @@map("incident_reports")
+}
+
+// 13. AuditLogs
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actorEmail  String?
+  action      String
+  entityType  String
+  entityId    String?
+  ipAddress   String?
+  detailsJson String?
+  createdAt   DateTime @default(now())
+
+  actor       User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Assignment Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body style="display:flex;flex-direction:column;min-height:100vh;">
+  <div class="hub-wrap" style="flex:1;width:100%;">
+    <div class="hub-header">
+      <span class="badge badge-blue">Express + SQLite</span>
+      <h1 style="margin-top:10px;">College Assignment Management Portal</h1>
+      <p>
+        Manage coursework, share handouts, submit assignments before deadlines,
+        and review marks and feedback — all secured by role-based access control
+        and trusted-IP monitoring for faculty.
+      </p>
+    </div>
+
+    <div class="hub-grid" style="grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));">
+      <div class="portal-card">
+        <div>
+          <span class="badge badge-green">Student Portal</span>
+          <h2>Student Access</h2>
+          <p>
+            Track pending, submitted, and overdue assignments. Download faculty
+            handouts, upload submissions before deadlines, and view your marks
+            and feedback.
+          </p>
+        </div>
+        <a href="/login-student.html" class="btn btn-primary">Student Login &rarr;</a>
+      </div>
+
+      <div class="portal-card">
+        <div>
+          <span class="badge badge-blue">Faculty Portal (Admin)</span>
+          <h2>Faculty Management</h2>
+          <p>
+            Separate secure login for faculty. Add and manage students, create
+            assignments for one student, several students, or an entire class,
+            share documents, grade submissions, and review student security alerts.
+          </p>
+        </div>
+        <a href="/login-faculty.html" class="btn btn-primary">Faculty Login &rarr;</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sample Accounts (Local Demo Only)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Password</th>
+              <th>Class</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-blue">Faculty</span></td>
+              <td>Dr. Priya Nair</td>
+              <td class="mono">faculty@college.edu</td>
+              <td class="mono">Faculty@123</td>
+              <td>CS-301</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">Student</span></td>
+              <td>Aarav Sharma</td>
+              <td class="mono">aarav@college.edu</td>
+              <td class="mono">Student@123</td>
+              <td>CS-301</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">Student</span></td>
+              <td>Maya Patel</td>
+              <td class="mono">maya@college.edu</td>
+              <td class="mono">Student@123</td>
+              <td>CS-301</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">Student</span></td>
+              <td>Liam Chen</td>
+              <td class="mono">liam@college.edu</td>
+              <td class="mono">Student@123</td>
+              <td>CS-302</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer style="padding:14px 24px;display:flex;align-items:center;justify-content:space-between;max-width:1060px;width:100%;margin:0 auto;border-top:1px solid var(--border);">
+    <span class="muted">&copy; Campus Assignment Management System</span>
+    <a href="/security-test.html" id="security-test-logo" title="Security Test Page (Demo Mode)" aria-label="Open Security Test Page" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;color:#94a3b8;text-decoration:none;border:1px solid #e2e8f0;background:#fff;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+    </a>
+  </footer>
+</body>
+</html>
